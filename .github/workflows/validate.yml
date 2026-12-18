@@ -16,3 +16,10 @@ jobs:
           python-version: "3.x"
       - name: Validate skills
         run: python scripts/validate.py
+      # validate.py only checks that frontmatter keys exist. This also catches
+      # YAML that fails to parse (e.g. an unquoted ": " in a description), which
+      # silently loads the skill with no metadata.
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validate plugin
+        run: claude plugin validate .
