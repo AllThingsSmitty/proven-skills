@@ -123,7 +123,10 @@ To check structure (no API key needed):
 
 ```bash
 python scripts/validate.py
+claude plugin validate .
 ```
+
+The second command catches YAML that fails to parse, which `validate.py` can't. A common cause is an unquoted colon followed by a space inside a `description:`; use a `>-` block scalar for long descriptions. A skill with broken frontmatter loads with no description and never triggers.
 
 To run a skill's evals for real (this costs money; requires Claude Code 2.1.269 or later):
 
