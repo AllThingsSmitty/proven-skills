@@ -4,7 +4,7 @@ A collection of Claude Code skills for software development workflows. Stack-agn
 
 [![CI](https://github.com/AllThingsSmitty/proven-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/AllThingsSmitty/proven-skills/actions/workflows/validate.yml)
 
-Every skill is backed by model-graded evals that must pass before merge, and a weekly run scores each one with and without the skill loaded so the improvement is measured, not assumed. The with/without results will be published here once the weekly run is enabled.
+Every skill is backed by model-graded evals that must pass before merge. A with/without comparison scores each skill against a no-skill baseline, so the improvement can be measured, not assumed. Early checks show the lift is modest and concentrated in specific checklist items the skill teaches, since a strong model already handles broad behaviors on its own. Full with/without results will be published here once the weekly run is enabled.
 
 ## Skills
 

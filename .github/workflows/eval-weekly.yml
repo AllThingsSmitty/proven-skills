@@ -44,8 +44,23 @@ jobs:
             --trust-plugin \
             --output-dir evals/results/latest-run
 
-      - name: Build published summary
+      # An auth failure also exits 2 and writes an empty result, so the exit
+      # code alone cannot tell it apart from a cost-ceiling partial run. A run
+      # is publishable only if the result file exists and actually spent money.
+      - name: Check result is publishable
+        id: check
         if: always()
+        run: |
+          f=evals/results/latest-run/aggregate-result.json
+          if [ -f "$f" ] && python3 -c "import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get('costUsd', 0) > 0 else 1)" "$f"; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::error::Eval produced no scored runs (missing result file or zero cost). Check ANTHROPIC_API_KEY. Nothing published."
+          fi
+
+      - name: Build published summary
+        if: always() && steps.check.outputs.ok == 'true'
         run: |
           mkdir -p evals/results/published
           python3 scripts/eval_summary.py evals/results/latest-run/aggregate-result.json > evals/results/published/latest.md
@@ -53,10 +68,14 @@ jobs:
           cp evals/results/latest-run/report.html evals/results/published/latest-report.html
 
       - name: Commit published results
-        if: always()
+        if: always() && steps.check.outputs.ok == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add evals/results/published/
           git diff --cached --quiet && echo "No changes to commit" || git commit -m "Update weekly eval results"
           git push
+
+      - name: Fail visibly if nothing was published
+        if: always() && steps.check.outputs.ok != 'true'
+        run: exit 1
